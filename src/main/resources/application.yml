@@ -1,0 +1,63 @@
+spring:
+  application:
+    name: distributed-caching-demo
+
+  # ─── Redis ─────────────────────────────────────────────────────────────────
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2s
+      lettuce:
+        pool:
+          max-active: 16
+          max-idle: 8
+          min-idle: 2
+
+  # ─── Kafka ─────────────────────────────────────────────────────────────────
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    # Topic auto-creation (disable in production — use AdminClient or Terraform)
+    admin:
+      auto-create: true
+
+  # ─── Cache (Spring @Cacheable) ─────────────────────────────────────────────
+  cache:
+    type: redis
+
+server:
+  port: 8080
+
+# ─── Actuator / Observability ─────────────────────────────────────────────────
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,caches
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    distribution:
+      percentiles-histogram:
+        cache.hits_total: true
+        cache.misses_total: true
+
+info:
+  app:
+    name: Distributed Caching Demo
+    patterns:
+      - Cache-Aside (Lazy Loading)
+      - Write-Through (synchronous DB+cache)
+      - Write-Behind (async DB flush)
+      - Read-Through (cache-managed loading)
+      - Stampede Prevention (distributed lock)
+      - Kafka Cache Invalidation (event-driven)
+      - Hotspot Counters (Redis INCR)
+
+# ─── Logging ───────────────────────────────────────────────────────────────
+logging:
+  level:
+    com.demo.cache: DEBUG
+    org.springframework.data.redis: INFO
+    org.apache.kafka: WARN
